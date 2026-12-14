@@ -18,18 +18,32 @@ export default function Login() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [touched, setTouched] = useState({ email: false, password: false });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const emailError =
+    touched.email && email && !/^\S+@\S+\.\S+$/.test(email)
+      ? 'Enter a valid email'
+      : '';
+  const passwordError =
+    touched.password && password && password.length < 8
+      ? 'Password must be at least 8 characters'
+      : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setSubmitting(true);
 
+    if (emailError || passwordError || !email || !password) {
+      setTouched({ email: true, password: true });
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const { data } = await client.post('/auth/login', { email, password });
       login(data.user, data.token);
-      // Always go to the role's home — no stale location.state carryover
       navigate(homeForRole[data.user.role] || '/', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
@@ -58,6 +72,8 @@ export default function Login() {
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+              error={emailError}
               required
             />
             <Input
@@ -67,6 +83,8 @@ export default function Login() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+              error={passwordError}
               required
             />
             <Button type="submit" variant="primary" disabled={submitting} style={{ width: '100%', marginTop: 4 }}>
