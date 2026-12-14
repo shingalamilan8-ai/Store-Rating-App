@@ -1,6 +1,6 @@
 import { body } from 'express-validator';
 
-// Admin creates any user (ADMIN, USER, OWNER) — PDF fields: Name, Email, Password, Address
+// Admin creates any user (ADMIN, USER, OWNER)
 export const adminCreateUserRules = [
   body('name').trim().notEmpty().withMessage('Name is required')
     .isLength({ max: 60 }),
@@ -18,7 +18,7 @@ export const adminCreateUserRules = [
     .isIn(['ADMIN', 'USER', 'OWNER']).withMessage('Role must be ADMIN, USER, or OWNER'),
 ];
 
-// Admin creates a store — PDF: Name, Email, Address (Owner optional at creation time)
+// Admin creates a store — owner_id is REQUIRED
 export const adminCreateStoreRules = [
   body('name').trim().notEmpty().withMessage('Store name is required')
     .isLength({ max: 60 }),
@@ -26,6 +26,7 @@ export const adminCreateStoreRules = [
     .isEmail().withMessage('Invalid email').normalizeEmail(),
   body('address').trim().notEmpty().withMessage('Store address is required')
     .isLength({ max: 400 }),
-  body('owner_id').optional({ values: 'null' }).isInt({ min: 1 })
-    .withMessage('owner_id must be a positive integer'),
+  body('owner_id')
+    .notEmpty().withMessage('Owner is required')
+    .isInt({ min: 1 }).withMessage('owner_id must be a positive integer'),
 ];
