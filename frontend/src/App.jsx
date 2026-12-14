@@ -4,11 +4,15 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import NotFound from './pages/NotFound';
+import ProtectedRoute from './components/ProtectedRoute';
+import Dashboard from './pages/admin/Dashboard';
+import Users from './pages/admin/Users';
+import UserDetail from './pages/admin/UserDetail';
 
 // Where each role lands after login
 const homeForRole = {
   ADMIN: '/admin/dashboard',
-  USER:  '/user/stores',
+  USER: '/user/stores',
   OWNER: '/owner/store',
 };
 
@@ -29,8 +33,16 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             {/* placeholder routes so nav doesn't crash — real pages come next */}
             <Route path="/signup" element={<Signup />} />
-            <Route path="/admin/dashboard" element={<div>Admin dashboard — step 14.12</div>} />
-            <Route path="/admin/users" element={<div>Admin users — step 14.13</div>} />
+            <Route path="/admin/dashboard" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}><Dashboard /></ProtectedRoute>
+            } />
+            <Route path="/admin/users" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}><Users /></ProtectedRoute>
+            } />
+            <Route path="/admin/users/:id" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}><UserDetail /></ProtectedRoute>
+            } />
+            {/* /admin/stores stays placeholder for now (step 14.14) */}
             <Route path="/admin/stores" element={<div>Admin stores — step 14.14</div>} />
             <Route path="/user/stores" element={<div>User stores — step 14.15</div>} />
             <Route path="/owner/store" element={<div>Owner store — step 14.16</div>} />

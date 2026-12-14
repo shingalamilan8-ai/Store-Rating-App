@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { client, getErrorMessage } from '../../api/client';
+import Card from '../../components/Card';
+import Input from '../../components/Input';
+import Select from '../../components/Select';
+import Button from '../../components/Button';
+import CreateUserModal from './CreateUserModal';
+
+const roleBadgeClass = {
+  ADMIN: 'badge badge-admin',
+  USER:  'badge badge-user',
+  OWNER: 'badge badge-owner',
+};
+
+export default function Users() {
+  const [filters, setFilters] = useState({ name: '', email: '', address: '', role: '' });
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const params = Object.fromEntries(
+        Object.entries(filters).filter(([, v]) => v !== '')
+      );
+      const { data } = await client.get('/admin/users', { params });
+      setUsers(data);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Debounced fetch on filter change (350ms)
+  useEffect(() => {
+    const t = setTimeout(fetchUsers, 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
+
+  return (
+    <div className="stack">
+      <div className="row-between">
+        <h1 style={{ margin: 0 }}>Users</h1>
+        <Button variant="primary" onClick={() => setShowCreate(true)}>+ Add user</Button>
+      </div>
+
+      <Card title="Filters">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+          <Input label="Name"    placeholder="Search name"    value={filters.name}    onChange={(e) => setFilters({ ...filters, name: e.target.value })} />
+          <Input label="Email"   placeholder="Search email"   value={filters.email}   onChange={(e) => setFilters({ ...filters, email: e.target.value })} />
+          <Input label="Address" placeholder="Search address" value={filters.address} onChange={(e) => setFilters({ ...filters, address: e.target.value })} />
+          <Select label="Role" value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value })}>
+            <option value="">All roles</option>
+            <option value="ADMIN">Admin</option>
+            <option value="USER">User</option>
+            <option value="OWNER">Store Owner</option>
+          </Select>
+        </div>
+        <div className="row" style={{ justifyContent: 'flex-end', marginTop: 4 }}>
+          <Button variant="ghost" onClick={() => setFilters({ name: '', email: '', address: '', role: '' })}>
+            Clear filters
+          </Button>
+        </div>
+      </Card>
+
+      {error && <div className="alert alert-error">{error}</div>}
+
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Address</th>
+              <th>Role</th>
+              <th style={{ width: 100 }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading && (
+              <tr><td colSpan={5} className="muted" style={{ padding: 24 }}>Loading…</td></tr>
+            )}
+            {!loading && users.length === 0 && (
+              <tr><td colSpan={5} className="muted" style={{ padding: 24 }}>No users match your filters.</td></tr>
+            )}
+            {!loading && users.map((u) => (
+              <tr key={u.id}>
+                <td>{u.name}</td>
+                <td>{u.email}</td>
+                <td>{u.address}</td>
+                <td><span className={roleBadgeClass[u.role]}>{u.role}</span></td>
+                <td><Link to={`/admin/users/${u.id}`} className="btn btn-ghost btn-sm">View</Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {showCreate && (
+        <CreateUserModal
+          onClose={() => setShowCreate(false)}
+          onCreated={() => { setShowCreate(false); fetchUsers(); }}
+        />
+      )}
+    </div>
+  );
+}
