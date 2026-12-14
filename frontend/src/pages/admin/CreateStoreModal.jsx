@@ -3,8 +3,10 @@ import { client, getErrorMessage } from '../../api/client';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
 import SearchableSelect from '../../components/SearchableSelect';
+import { useToast } from '../../context/ToastContext';
 
 export default function CreateStoreModal({ onClose, onCreated }) {
+  const toast = useToast();
   const [form, setForm] = useState({ name: '', email: '', address: '', owner_id: '' });
   const [owners, setOwners] = useState([]);
   const [error, setError] = useState('');
@@ -13,17 +15,11 @@ export default function CreateStoreModal({ onClose, onCreated }) {
 
   const setField = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  // Load all OWNER users for the dropdown
   useEffect(() => {
     (async () => {
       try {
         const { data } = await client.get('/admin/users', { params: { role: 'OWNER' } });
-        setOwners(
-          data.map((o) => ({
-            value: o.id,
-            label: `${o.name} (${o.email})`,
-          }))
-        );
+        setOwners(data.map((o) => ({ value: o.id, label: `${o.name} (${o.email})` })));
       } catch (err) {
         setError(getErrorMessage(err));
       } finally {
@@ -48,6 +44,7 @@ export default function CreateStoreModal({ onClose, onCreated }) {
         address: form.address,
         owner_id: Number(form.owner_id),
       });
+      toast.success('Store created');
       onCreated();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -94,11 +91,7 @@ export default function CreateStoreModal({ onClose, onCreated }) {
 
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
             <Button variant="secondary" onClick={onClose} type="button">Cancel</Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={submitting || owners.length === 0}
-            >
+            <Button type="submit" variant="primary" disabled={submitting || owners.length === 0}>
               {submitting ? 'Creating…' : 'Create store'}
             </Button>
           </div>

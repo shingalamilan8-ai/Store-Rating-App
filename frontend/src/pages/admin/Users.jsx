@@ -5,6 +5,8 @@ import Card from '../../components/Card';
 import Input from '../../components/Input';
 import Select from '../../components/Select';
 import Button from '../../components/Button';
+import Skeleton from '../../components/Skeleton';
+import EmptyState from '../../components/EmptyState';
 import CreateUserModal from './CreateUserModal';
 
 const roleBadgeClass = {
@@ -36,7 +38,6 @@ export default function Users() {
     }
   };
 
-  // Debounced fetch on filter change (350ms)
   useEffect(() => {
     const t = setTimeout(fetchUsers, 350);
     return () => clearTimeout(t);
@@ -71,36 +72,42 @@ export default function Users() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Address</th>
-              <th>Role</th>
-              <th style={{ width: 100 }}></th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading && (
-              <tr><td colSpan={5} className="muted" style={{ padding: 24 }}>Loading…</td></tr>
-            )}
-            {!loading && users.length === 0 && (
-              <tr><td colSpan={5} className="muted" style={{ padding: 24 }}>No users match your filters.</td></tr>
-            )}
-            {!loading && users.map((u) => (
-              <tr key={u.id}>
-                <td>{u.name}</td>
-                <td>{u.email}</td>
-                <td>{u.address}</td>
-                <td><span className={roleBadgeClass[u.role]}>{u.role}</span></td>
-                <td><Link to={`/admin/users/${u.id}`} className="btn btn-ghost btn-sm">View</Link></td>
+      {loading ? (
+        <Card><div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Skeleton /><Skeleton /><Skeleton /><Skeleton />
+        </div></Card>
+      ) : users.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon="🔍"
+            title="No users found"
+            description="Try changing your filters."
+            action={<Button variant="secondary" onClick={() => setFilters({ name: '', email: '', address: '', role: '' })}>Clear filters</Button>}
+          />
+        </Card>
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Name</th><th>Email</th><th>Address</th><th>Role</th>
+                <th style={{ width: 100 }}></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.id}>
+                  <td>{u.name}</td>
+                  <td>{u.email}</td>
+                  <td>{u.address}</td>
+                  <td><span className={roleBadgeClass[u.role]}>{u.role}</span></td>
+                  <td><Link to={`/admin/users/${u.id}`} className="btn btn-ghost btn-sm">View</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {showCreate && (
         <CreateUserModal

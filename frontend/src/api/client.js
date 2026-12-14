@@ -7,23 +7,26 @@ export const client = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach token on every request if present
+// Attach token
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Global 401 handling: token expired / invalid → clear session, go to login
+// 401 → clear session & redirect
 client.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    // Network error (server unreachable)
+    if (!err.response) {
+      window.dispatchEvent(new CustomEvent('api:network-error'));
+      return Promise.reject(err);
+    }
+
+    if (err.response.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      // only redirect if we're not already on /login or /signup
       const path = window.location.pathname;
       if (path !== '/login' && path !== '/signup') {
         window.location.href = '/login';
@@ -33,12 +36,13 @@ client.interceptors.response.use(
   }
 );
 
-// Helper to extract a clean error message from axios error
 export const getErrorMessage = (err) => {
   return (
     err?.response?.data?.errors?.[0]?.msg ||
     err?.response?.data?.message ||
-    err?.message ||
+    (err?.message === 'Network Error'
+      ? 'Cannot reach server. Is the backend running?'
+      : err?.message) ||
     'Something went wrong'
   );
 };

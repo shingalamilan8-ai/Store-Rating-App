@@ -3,10 +3,12 @@ import { client, getErrorMessage } from '../../api/client';
 import Input from '../../components/Input';
 import Select from '../../components/Select';
 import Button from '../../components/Button';
+import { useToast } from '../../context/ToastContext';
 
 const PASSWORD_RULE = /^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,16}$/;
 
 export default function CreateUserModal({ onClose, onCreated }) {
+  const toast = useToast();
   const [form, setForm] = useState({
     name: '', email: '', address: '', password: '', role: 'USER',
   });
@@ -24,6 +26,7 @@ export default function CreateUserModal({ onClose, onCreated }) {
     setSubmitting(true);
     try {
       await client.post('/admin/users', form);
+      toast.success('User created');
       onCreated();
     } catch (err) {
       setError(getErrorMessage(err));

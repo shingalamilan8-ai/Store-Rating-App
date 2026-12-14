@@ -4,6 +4,8 @@ import Card from '../../components/Card';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
 import StarRating from '../../components/StarRating';
+import Skeleton from '../../components/Skeleton';
+import EmptyState from '../../components/EmptyState';
 import CreateStoreModal from './CreateStoreModal';
 
 export default function Stores() {
@@ -29,7 +31,6 @@ export default function Stores() {
     }
   };
 
-  // Debounce filter changes
   useEffect(() => {
     const t = setTimeout(fetchStores, 350);
     return () => clearTimeout(t);
@@ -45,24 +46,9 @@ export default function Stores() {
 
       <Card title="Filters">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          <Input
-            label="Name"
-            placeholder="Search store name"
-            value={filters.name}
-            onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-          />
-          <Input
-            label="Email"
-            placeholder="Search email"
-            value={filters.email}
-            onChange={(e) => setFilters({ ...filters, email: e.target.value })}
-          />
-          <Input
-            label="Address"
-            placeholder="Search address"
-            value={filters.address}
-            onChange={(e) => setFilters({ ...filters, address: e.target.value })}
-          />
+          <Input label="Name"    placeholder="Search store name" value={filters.name}    onChange={(e) => setFilters({ ...filters, name: e.target.value })} />
+          <Input label="Email"   placeholder="Search email"      value={filters.email}   onChange={(e) => setFilters({ ...filters, email: e.target.value })} />
+          <Input label="Address" placeholder="Search address"    value={filters.address} onChange={(e) => setFilters({ ...filters, address: e.target.value })} />
         </div>
         <div className="row" style={{ justifyContent: 'flex-end', marginTop: 4 }}>
           <Button variant="ghost" onClick={() => setFilters({ name: '', email: '', address: '' })}>
@@ -73,36 +59,40 @@ export default function Stores() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Address</th>
-              <th>Rating</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading && (
-              <tr><td colSpan={4} className="muted" style={{ padding: 24 }}>Loading…</td></tr>
-            )}
-            {!loading && stores.length === 0 && (
-              <tr><td colSpan={4} className="muted" style={{ padding: 24 }}>No stores match your filters.</td></tr>
-            )}
-            {!loading && stores.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>{s.email}</td>
-                <td>{s.address}</td>
-                <td>
-                  <StarRating value={Number(s.rating) || 0} />
-                </td>
+      {loading ? (
+        <Card><div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Skeleton /><Skeleton /><Skeleton />
+        </div></Card>
+      ) : stores.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon="🏬"
+            title="No stores yet"
+            description="Add your first store to get started."
+            action={<Button variant="primary" onClick={() => setShowCreate(true)}>+ Add store</Button>}
+          />
+        </Card>
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Name</th><th>Email</th><th>Address</th><th>Rating</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {stores.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td>
+                  <td>{s.email}</td>
+                  <td>{s.address}</td>
+                  <td><StarRating value={Number(s.rating) || 0} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {showCreate && (
         <CreateStoreModal
