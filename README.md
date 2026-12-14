@@ -1,8 +1,8 @@
 # 🏬 Store Rating App
 
-A full-stack web application where users rate stores on the platform. Three roles — **System Administrator**, **Normal User**, and **Store Owner** — each see different UI based on their permissions.
+A full-stack web application that allows users to submit ratings for stores registered on the platform. A single login system serves three roles — **System Administrator**, **Normal User**, and **Store Owner** — with role-based access control across both the API and the UI.
 
-Built as a submission for the **FullStack Intern Coding Challenge (V1.1)**.
+Built for the **FullStack Intern Coding Challenge (V1.1)**.
 
 ---
 
@@ -11,62 +11,78 @@ Built as a submission for the **FullStack Intern Coding Challenge (V1.1)**.
 | Layer | Technology |
 |---|---|
 | **Backend** | Express.js (ES Modules) |
-| **Database** | MySQL 8+ (mysql2/promise) |
+| **Database** | MySQL 8+ (`mysql2/promise`) |
 | **Frontend** | React 18 (Vite) |
-| **Auth** | JWT + bcryptjs |
-| **Validation** | express-validator (backend) + inline (frontend) |
-| **HTTP client** | Axios (with JWT interceptor) |
-| **Styling** | Custom CSS with design tokens (`theme.css`) — no framework |
+| **Auth** | JWT (`jsonwebtoken`) + bcrypt (`bcryptjs`) |
+| **Validation** | `express-validator` (backend) + live inline validation (frontend) |
+| **HTTP Client** | Axios (with JWT request interceptor + 401 response interceptor) |
+| **Styling** | Custom CSS with design tokens (`theme.css`) — no UI framework |
 
 ---
 
 ## ✨ Features
 
 ### 🛡 System Administrator
-- 📊 **Dashboard** with live counts (total users, stores, ratings)
-- 👤 **Add users** of any role (Admin / User / Store Owner)
-- 🏪 **Add stores** — owner assignment is required (searchable dropdown)
-- 📋 **List users** — filter by name, email, address, role; sortable columns
-- 📋 **List stores** — filter by name, email, address; sortable columns
-- 🔍 **User detail view** — shows all fields; for **Store Owners**, lists every owned store with individual ratings
-- 🔒 Change password, logout
+- **Dashboard** displaying:
+  - Total number of users
+  - Total number of stores
+  - Total number of submitted ratings
+- **Add new users** with Name, Email, Password, Address + Role (`ADMIN` / `USER` / `OWNER`)
+- **Add new stores** — store ownership is required; select an existing Store Owner via a **searchable dropdown**
+- **View a list of stores** displaying: Name, Email, Address, Rating
+- **View a list of users** displaying: Name, Email, Address, Role
+- **Filters** on all listings by Name, Email, Address, and Role
+- **Sortable columns** on all admin tables
+- **View user details** (Name, Email, Address, Role)
+  - If the user is a **Store Owner**, their owned stores and each store's individual Rating are displayed
+- **Update own password** after logging in
+- **Logout**
 
 ### 👤 Normal User
-- 🆕 Sign up, log in
-- 🏬 Browse **all stores** as cards (name, address, overall rating, own submitted rating)
-- 🔎 Search stores by **name** and **address**
-- ⭐ Submit or modify rating (1–5) per store
-- 🔒 Change password, logout
+- **Sign up** on the platform with Name, Email, Address, Password
+- **Log in** through the shared login system
+- **View a list of all registered stores** displayed as cards:
+  - Store Name
+  - Address
+  - Overall Rating (average across all users)
+  - User's Submitted Rating (if any)
+  - Option to submit a rating
+  - Option to modify their submitted rating
+- **Search stores** by Name and Address
+- **Submit ratings (1–5)** for individual stores
+- **Modify their submitted rating**
+- **Update own password** after logging in
+- **Logout**
 
 ### 🏪 Store Owner
-- 🔑 Log in
-- 🏬 **My Stores** — see all stores owned, each with its own average rating
-- 🔒 Change password, logout
+- **Log in** through the shared login system
+- **View all stores owned** in a card grid with each store's individual average rating
+- **Update own password** after logging in
+- **Logout**
 
-### ✅ General
-- **Single login system** for all roles — redirects to correct home based on `role`
-- **Role-based access control** — unauthorized access shows 403
-- **Fully responsive** — mobile (hamburger menu, tables → cards), tablet, desktop
-- **Toast notifications** for actions (success / error / network errors)
-- **Loading skeletons** + **empty states**
-- **Inline validation** + **password visibility toggle**
-- **Sortable tables** on admin lists
+### ✅ Additional
+- **Fully responsive** — mobile (hamburger menu, tables → stacked cards), tablet, desktop
+- **Toast notifications** for success / error / network failures
+- **Loading skeletons** and **friendly empty states**
+- **Inline form validation** + **password visibility toggle**
+- **Cross-role redirect safety** — after logging in, each role is routed to its own home page
+- **Role-based route guards** — unauthorized routes render a 403 access-denied screen
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-
 - **Node.js 18+** (recommended 20 or 22)
 - **npm 9+**
 - **MySQL 8+** server running locally
 
-### 1. Clone and install
+### 1. Clone & install
 
 ```bash
 git clone https://github.com/shingalamilan8-ai/Store-Rating-App.git
 cd Store-Rating-App
+
 npm install              # installs root deps (concurrently)
 npm run install:all      # installs backend + frontend deps
 ```
@@ -74,13 +90,17 @@ npm run install:all      # installs backend + frontend deps
 ### 2. Set up the database
 
 **Option A — MySQL Workbench (GUI):**
-1. Open MySQL Workbench → connect to local server
-2. Run `database/schema.sql` (see contents in the file)
-3. Run `database/seed_data.sql` to insert sample users/stores/ratings
+1. Open MySQL Workbench → connect to the local MySQL server
+2. Create the database:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS store_rating_db
+     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+3. Open `database/schema.sql` and execute it inside `store_rating_db`
+4. Continue to step 4 (the seed script inserts all sample data)
 
-**Option B — Terminal:**
+**Option B — Terminal (as MySQL root):**
 ```bash
-# Create DB + user (run in MySQL shell as root)
 mysql -u root -p <<'EOF'
 CREATE DATABASE IF NOT EXISTS store_rating_db
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -90,20 +110,17 @@ GRANT ALL PRIVILEGES ON store_rating_db.* TO 'store_app'@'localhost';
 FLUSH PRIVILEGES;
 EOF
 
-# Load schema
 mysql -u store_app -p store_rating_db < database/schema.sql
 ```
 
-### 3. Configure environment
-
-Copy and edit:
+### 3. Configure environment variables
 
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-**`backend/.env`**:
+**`backend/.env`**
 ```env
 PORT=5000
 DB_HOST=localhost
@@ -111,11 +128,12 @@ DB_PORT=3306
 DB_USER=store_app
 DB_PASSWORD=StoreApp@123
 DB_NAME=store_rating_db
+
 JWT_SECRET=change_this_to_a_long_random_string
 JWT_EXPIRES_IN=1d
 ```
 
-**`frontend/.env`**:
+**`frontend/.env`**
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
@@ -126,38 +144,65 @@ VITE_API_URL=http://localhost:5000/api
 npm run seed
 ```
 
-Creates:
-- **Admin** — `admin@storerating.com` / `Admin@123`
-- **Owner** — `bob@storerating.com` / `Bob@12345`
-- **User** — `alice@storerating.com` / `Alice@1234`
-- **3 stores** owned by Bob — *Pizza Palace*, *Burger Barn*, *Donut Delight*
+This creates:
+- **2** Admin users
+- **3** Store Owners (owning 3, 2, and 2 stores respectively)
+- **5** Normal Users
+- **7** Stores
+- **15** Ratings (distributed to produce varied averages per store)
 
-### 5. Start the app
+### 5. Run both servers
 
 ```bash
 npm run dev
 ```
 
-Starts **both** servers with one command:
-
 | Server | URL |
 |---|---|
-| Backend (API) | http://localhost:5000 |
-| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:5000 |
+| Frontend app | http://localhost:5173 |
 
-Open **http://localhost:5173** and log in with one of the seed accounts.
+Open **http://localhost:5173** and log in with any of the sample accounts below.
 
 ---
 
 ## 🔑 Sample Accounts
 
-| Role | Email | Password |
-|---|---|---|
-| **System Administrator** | `admin@storerating.com` | `Admin@123` |
-| **Store Owner** | `bob@storerating.com` | `Bob@12345` |
-| **Normal User** | `alice@storerating.com` | `Alice@1234` |
+> Password policy for all accounts: **8–16 characters**, at least **1 uppercase letter**, **1 special character**.
 
-**Password policy for all accounts:** 8–16 characters, at least 1 uppercase letter, 1 special character (e.g. `!@#$%^&*()`).
+### System Administrators
+| Email | Password |
+|---|---|
+| `admin@storerating.com` | `Admin@123` |
+| `sarah@storerating.com` | `Sarah@1234` |
+
+### Store Owners
+| Name | Email | Password | Stores owned |
+|---|---|---|---|
+| Bob Owner | `bob@storerating.com` | `Bob@12345` | 3 (Pizza Palace, Burger Barn, Donut Delight) |
+| Carol Owner | `carol@storerating.com` | `Carol@1234` | 2 (Sushi Spot, Coffee Corner) |
+| Derek Owner | `derek@storerating.com` | `Derek@1234` | 2 (Taco Town, Noodle House) |
+
+### Normal Users
+| Name | Email | Password |
+|---|---|---|
+| Alice User | `alice@storerating.com` | `Alice@1234` |
+| Eve User | `eve@storerating.com` | `Eve@12345` |
+| Frank User | `frank@storerating.com` | `Frank@1234` |
+| Grace User | `grace@storerating.com` | `Grace@1234` |
+| Henry User | `henry@storerating.com` | `Henry@1234` |
+
+### Seeded Stores & Ratings
+
+| Store | Owner | Average Rating | Individual Ratings |
+|---|---|---|---|
+| Pizza Palace | Bob | 4.7 | Alice 5, Eve 4, Henry 5 |
+| Burger Barn | Bob | 4.5 | Alice 4, Frank 5 |
+| Donut Delight | Bob | 2.5 | Alice 3, Grace 2 |
+| Sushi Spot | Carol | 4.5 | Eve 5, Henry 4 |
+| Coffee Corner | Carol | 3.5 | Frank 4, Henry 3 |
+| Taco Town | Derek | 4.5 | Grace 4, Henry 5 |
+| Noodle House | Derek | 3.5 | Grace 3, Henry 4 |
 
 ---
 
@@ -167,83 +212,75 @@ Open **http://localhost:5173** and log in with one of the seed accounts.
 Store-Rating-App/
 ├── backend/
 │   ├── src/
-│   │   ├── config/
-│   │   │   └── db.js                   MySQL pool + query helper
-│   │   ├── utils/
-│   │   │   └── token.js                JWT sign / verify
+│   │   ├── config/db.js                MySQL connection pool + query helper
+│   │   ├── utils/token.js              JWT sign / verify helpers
 │   │   ├── middleware/
 │   │   │   ├── auth.js                 authenticate + authorize(...roles)
-│   │   │   ├── errorHandler.js         asyncHandler + notFound + errorHandler
-│   │   │   └── validate.js             express-validator results handler
+│   │   │   ├── errorHandler.js         notFound + errorHandler + asyncHandler
+│   │   │   └── validate.js             express-validator result handler
 │   │   ├── validators/
 │   │   │   ├── authValidators.js       signup / login / update-password rules
 │   │   │   ├── adminValidators.js      create user / create store rules
 │   │   │   └── ratingValidators.js     rating 1–5 rule
 │   │   ├── controllers/
 │   │   │   ├── authController.js       signup, login, updatePassword
-│   │   │   ├── adminController.js      dashboard, users, stores, detail
+│   │   │   ├── adminController.js      dashboard, users, stores, user detail
 │   │   │   ├── userController.js       list stores, submit/modify rating
-│   │   │   └── ownerController.js      list stores owned
+│   │   │   └── ownerController.js      list owned stores
 │   │   ├── routes/
 │   │   │   ├── authRoutes.js
 │   │   │   ├── adminRoutes.js
 │   │   │   ├── userRoutes.js
 │   │   │   └── ownerRoutes.js
-│   │   └── server.js                   Entry point (Express + boot check)
-│   ├── scripts/
-│   │   └── seed.js                     Inserts default users/stores
+│   │   └── server.js                   Express app + boot checks
+│   ├── scripts/seed.js                 Idempotent seed script
 │   ├── .env.example
 │   ├── .gitignore
 │   └── package.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── api/
-│   │   │   └── client.js               Axios + JWT interceptor + error helpers
+│   │   ├── api/client.js               Axios + JWT interceptor + error helper
 │   │   ├── context/
-│   │   │   ├── AuthContext.jsx         Global user/token (persisted to localStorage)
+│   │   │   ├── AuthContext.jsx         Global user/token state (localStorage)
 │   │   │   └── ToastContext.jsx        Global toast notifications
-│   │   ├── hooks/
-│   │   │   └── useFlash.js             One-time flash messages (post-redirect)
+│   │   ├── hooks/useFlash.js           One-time flash messages post-redirect
 │   │   ├── components/
-│   │   │   ├── Layout.jsx              Sticky header, role-based nav, hamburger
+│   │   │   ├── Layout.jsx              Header, role-based nav, hamburger
 │   │   │   ├── ProtectedRoute.jsx      Role-based route guard
-│   │   │   ├── Button.jsx              Reusable button (variants)
-│   │   │   ├── Card.jsx                Surface card wrapper
+│   │   │   ├── Button.jsx              Reusable button (4 variants)
+│   │   │   ├── Card.jsx                Surface wrapper
 │   │   │   ├── Input.jsx               Input + label + error + password toggle
 │   │   │   ├── Select.jsx              Select + label + error
 │   │   │   ├── SearchableSelect.jsx    Type-to-filter dropdown
 │   │   │   ├── StarRating.jsx          Read-only star display
-│   │   │   ├── Skeleton.jsx            Loading placeholder bars
-│   │   │   └── EmptyState.jsx          Friendly "no data" view
+│   │   │   ├── Skeleton.jsx            Shimmer loading placeholder
+│   │   │   └── EmptyState.jsx          Friendly empty state
 │   │   ├── pages/
 │   │   │   ├── Login.jsx
 │   │   │   ├── Signup.jsx
 │   │   │   ├── ChangePassword.jsx
 │   │   │   ├── NotFound.jsx
 │   │   │   ├── admin/
-│   │   │   │   ├── Dashboard.jsx       3 stat cards
-│   │   │   │   ├── Users.jsx           list + filters + sort
-│   │   │   │   ├── UserDetail.jsx      detail + owned stores for OWNER
-│   │   │   │   ├── Stores.jsx          list + filters + sort
+│   │   │   │   ├── Dashboard.jsx
+│   │   │   │   ├── Users.jsx
+│   │   │   │   ├── UserDetail.jsx
+│   │   │   │   ├── Stores.jsx
 │   │   │   │   ├── CreateUserModal.jsx
-│   │   │   │   └── CreateStoreModal.jsx  (searchable owner dropdown)
-│   │   │   ├── user/
-│   │   │   │   └── Stores.jsx          store cards + inline star rating
-│   │   │   └── owner/
-│   │   │       └── MyStore.jsx         list all owned stores
-│   │   ├── styles/
-│   │   │   └── theme.css               Design tokens + component styles
+│   │   │   │   └── CreateStoreModal.jsx
+│   │   │   ├── user/Stores.jsx
+│   │   │   └── owner/MyStore.jsx
+│   │   ├── styles/theme.css            Design tokens + component styles
 │   │   ├── App.jsx                     Router + AuthProvider
 │   │   ├── main.jsx                    Root render + ToastProvider
-│   │   └── index.css                   Reset + import theme.css
+│   │   └── index.css                   Reset + theme import
 │   ├── .env.example
 │   ├── .gitignore
 │   └── package.json
 │
 ├── database/
 │   ├── schema.sql                      CREATE TABLE statements
-│   └── seed_data.sql                   Sample users / stores / ratings
+│   └── seed_data.sql                   Reference notes for seed data
 │
 ├── .gitignore
 ├── package.json                        Root runner (concurrently)
@@ -254,161 +291,170 @@ Store-Rating-App/
 
 ## 🔌 API Reference
 
-### Auth (public + any authenticated user)
+All endpoints except `signup` and `login` require an `Authorization: Bearer <token>` header.
 
+### Auth
 | Method | Endpoint | Body | Description |
 |---|---|---|---|
-| POST | `/api/auth/signup` | `{ name, email, address, password }` | Register a Normal User |
-| POST | `/api/auth/login` | `{ email, password }` | Log in (all roles share this endpoint) |
-| PUT | `/api/auth/password` | `{ currentPassword, newPassword }` | Update password (needs Bearer token) |
+| `POST` | `/api/auth/signup` | `{ name, email, address, password }` | Register a Normal User |
+| `POST` | `/api/auth/login` | `{ email, password }` | Log in (all roles) |
+| `PUT` | `/api/auth/password` | `{ currentPassword, newPassword }` | Update password (any logged-in role) |
 
-### Admin (requires `ADMIN` role)
-
+### Admin (`ADMIN` role)
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/admin/dashboard` | `{ totalUsers, totalStores, totalRatings }` |
-| POST | `/api/admin/users` | Create user (`role`: `ADMIN` / `USER` / `OWNER`) |
-| POST | `/api/admin/stores` | Create store (`owner_id` is required) |
-| GET | `/api/admin/stores?name=&email=&address=` | List stores with average rating |
-| GET | `/api/admin/users?name=&email=&address=&role=` | List users with filters |
-| GET | `/api/admin/users/:id` | User detail (returns `stores[]` if role=OWNER) |
+| `GET` | `/api/admin/dashboard` | `{ totalUsers, totalStores, totalRatings }` |
+| `POST` | `/api/admin/users` | Create user (`role`: `ADMIN` / `USER` / `OWNER`) |
+| `POST` | `/api/admin/stores` | Create store (`owner_id` required) |
+| `GET` | `/api/admin/stores?name=&email=&address=` | List stores with average rating |
+| `GET` | `/api/admin/users?name=&email=&address=&role=` | List users with filters |
+| `GET` | `/api/admin/users/:id` | User detail (includes `stores[]` array if role is `OWNER`) |
 
-### User (requires `USER` role)
-
+### Normal User (`USER` role)
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/user/stores?name=&address=` | List all stores with `overallRating` and `userRating` |
-| POST | `/api/user/ratings/:storeId` | Submit **or** update rating (body: `{ rating: 1–5 }`) |
+| `GET` | `/api/user/stores?name=&address=` | List all stores with `overallRating` and `userRating` |
+| `POST` | `/api/user/ratings/:storeId` | Submit or update a rating (body: `{ rating: 1–5 }`) |
 
-### Owner (requires `OWNER` role)
-
+### Store Owner (`OWNER` role)
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/owner/me` | Returns `{ stores: [...] }` — all stores owned by this user |
-
-**All endpoints except `signup`/`login` require `Authorization: Bearer <token>`.**
-
----
-
-## 🔒 Auth & Security
-
-- **JWT** signed with `JWT_SECRET`, expires in `1d`
-- Token stored in `localStorage` and attached to every request via axios interceptor
-- **401 responses** auto-clear session and redirect to `/login`
-- **Role-based routing** enforced client-side via `<ProtectedRoute allowedRoles={[...]}>`
-- **Server-side** enforcement via `authenticate` + `authorize(...roles)` middleware
-- **Passwords** hashed with `bcryptjs` (10 rounds)
-- **Parameterized SQL** everywhere — no string concatenation into queries
+| `GET` | `/api/owner/me` | `{ stores: [...] }` — all stores owned by this user |
 
 ---
 
 ## 🗃 Database Schema
 
-```sql
--- USERS
-CREATE TABLE users (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(60)  NOT NULL,
-  email       VARCHAR(255) NOT NULL UNIQUE,
-  password    VARCHAR(255) NOT NULL,
-  address     VARCHAR(400) NOT NULL,
-  role        ENUM('ADMIN','USER','OWNER') NOT NULL DEFAULT 'USER',
-  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+See `database/schema.sql` for the full definition. Summary:
 
--- STORES
-CREATE TABLE stores (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(60)  NOT NULL,
-  email       VARCHAR(255) NOT NULL UNIQUE,
-  address     VARCHAR(400) NOT NULL,
-  owner_id    INT NOT NULL,
-  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
-);
+### `users`
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT PK AI` | |
+| `name` | `VARCHAR(60)` | |
+| `email` | `VARCHAR(255) UNIQUE` | |
+| `password` | `VARCHAR(255)` | bcrypt hash |
+| `address` | `VARCHAR(400)` | |
+| `role` | `ENUM('ADMIN','USER','OWNER')` | default `USER` |
+| `created_at` | `TIMESTAMP` | |
 
--- RATINGS
-CREATE TABLE ratings (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  store_id    INT NOT NULL,
-  user_id     INT NOT NULL,
-  rating      TINYINT NOT NULL,
-  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CHECK (rating BETWEEN 1 AND 5),
-  UNIQUE (store_id, user_id),
-  FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
-  FOREIGN KEY (user_id)  REFERENCES users(id)  ON DELETE CASCADE
-);
-```
+### `stores`
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT PK AI` | |
+| `name` | `VARCHAR(60)` | |
+| `email` | `VARCHAR(255) UNIQUE` | |
+| `address` | `VARCHAR(400)` | |
+| `owner_id` | `INT NOT NULL FK → users.id` | Store must have an owner |
+| `created_at` | `TIMESTAMP` | |
 
-### Key design choices
+### `ratings`
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `INT PK AI` | |
+| `store_id` | `INT FK → stores.id` | ON DELETE CASCADE |
+| `user_id` | `INT FK → users.id` | ON DELETE CASCADE |
+| `rating` | `TINYINT` | `CHECK (rating BETWEEN 1 AND 5)` |
+| `created_at` | `TIMESTAMP` | |
+| `updated_at` | `TIMESTAMP` | auto-updated |
+| **UNIQUE** | `(store_id, user_id)` | One rating per user per store |
 
-| Rule | Implementation |
-|---|---|
-| **Rating 1–5** | `CHECK (rating BETWEEN 1 AND 5)` in DB + `isInt({min:1, max:5})` in validator + star widget in UI |
-| **One rating per user per store** | `UNIQUE (store_id, user_id)` — enables "submit OR modify" via `ON DUPLICATE KEY UPDATE` |
-| **Owner → many stores** | `stores.owner_id` FK — a user with role=OWNER can own many stores |
-| **Store must have owner** | `owner_id` is `NOT NULL`, validated to be an existing OWNER |
-| **Owner's "rating"** | Not stored; computed per store via `AVG(ratings.rating)`. Owner detail shows **each** store's rating individually |
-| **Overall rating** | Not stored; computed via `AVG(ratings.rating)` in queries |
+### Design Decisions
+- **One owner → many stores.** `stores.owner_id` links a Store Owner to their stores. Ratings are per-store (each store computes its own average).
+- **Store ownership required.** `owner_id` is `NOT NULL` and server-side validated to reference an existing `OWNER` user.
+- **Rating 1–5 enforced at three layers:** DB `CHECK`, backend validator (`isInt({min:1,max:5})`), and UI star widget.
+- **Submit or modify in one endpoint.** The `UNIQUE (store_id, user_id)` constraint + `INSERT ... ON DUPLICATE KEY UPDATE` means a single `POST /api/user/ratings/:storeId` handles both.
+- **Overall ratings computed, not stored.** `AVG(ratings.rating)` is calculated per query so the DB never drifts out of sync.
+- **JWT stateless auth.** Tokens are valid until expiry (`1d`); logout clears `localStorage`. This is standard for SPAs.
 
 ---
 
-## 🎨 Design Tokens
+## 🔒 Auth & Security
 
-Defined in `frontend/src/styles/theme.css`:
+- **JWT** signed with `JWT_SECRET` (env variable)
+- Tokens stored in `localStorage`; attached to every request by an Axios request interceptor
+- **401 responses** auto-clear session and redirect to `/login`
+- **Role-based routing** enforced client-side via `<ProtectedRoute allowedRoles={[...]} />` → 403 page for wrong role
+- **Server-side** enforcement via `authenticate` + `authorize(...roles)` middleware on every protected route
+- **Passwords** hashed with `bcryptjs` (10 rounds)
+- **Parameterized SQL** throughout (`pool.execute(sql, params)`) — SQL injection safe
 
-| Token | Value | Purpose |
+---
+
+## 🎨 Design System
+
+Tokens live in `frontend/src/styles/theme.css`:
+
+| Token | Value | Usage |
 |---|---|---|
-| `--primary` | `#4F46E5` (indigo) | Primary buttons, active nav, focus rings |
+| `--primary` | `#4F46E5` (indigo) | Primary buttons, active nav, focus ring |
 | `--primary-hover` | `#4338CA` | Button hover |
 | `--primary-light` | `#EEF2FF` | Active nav background |
 | `--bg` | `#F9FAFB` | Page background |
-| `--surface` | `#FFFFFF` | Cards, tables |
-| `--border` | `#E5E7EB` | Card outlines, dividers |
+| `--surface` | `#FFFFFF` | Cards, tables, modals |
+| `--border` | `#E5E7EB` | Borders, dividers |
 | `--text` | `#111827` | Main text |
 | `--text-muted` | `#6B7280` | Labels, secondary text |
-| `--success` | `#10B981` | Success toasts, positive states |
+| `--success` | `#10B981` | Success toasts |
 | `--warning` | `#F59E0B` | Stars, rating highlights |
 | `--danger` | `#EF4444` | Errors, danger actions |
 
-**Fully responsive** — breakpoints at 768px (tablets → cards + hamburger menu), 640px (small phones → touch-friendly).
+**Responsive breakpoints:**
+- `≤ 768px` — tables convert to stacked cards, header collapses to hamburger menu, page padding tightens
+- `≤ 640px` — touch-friendly 40px minimum button targets
 
 ---
 
-## 🧪 Manual Test Checklist (14 flows)
+## 📝 Available Scripts
+
+| Command | Location | What it does |
+|---|---|---|
+| `npm install` | root | Install `concurrently` |
+| `npm run install:all` | root | Install backend + frontend dependencies |
+| `npm run dev` | root | Start backend and frontend together |
+| `npm run seed` | root | Seed sample data into MySQL |
+| `npm run dev` | backend | Start backend via nodemon |
+| `npm run start` | backend | Start backend (production mode) |
+| `npm run seed` | backend | Same as root seed |
+| `npm run dev` | frontend | Start Vite dev server |
+| `npm run build` | frontend | Production build |
+| `npm run preview` | frontend | Preview production build |
+
+---
+
+## 🧪 Manual Test Checklist
 
 | # | Flow | Expected |
 |---|---|---|
-| 1 | Login as admin | Redirects to `/admin/dashboard` |
-| 2 | Dashboard | 3 stat cards match DB counts |
-| 3 | Add user (admin) | Modal closes, toast, user appears in list |
+| 1 | Admin login | Lands on `/admin/dashboard` with 3 stat cards |
+| 2 | Dashboard counts | Match DB counts |
+| 3 | Add user (admin) | Modal closes, toast, user appears |
 | 4 | Add store (admin) | Searchable owner dropdown, owner required |
-| 5 | User filters | Name / Email / Address / Role all work |
-| 6 | Store filters | Name / Email / Address all work |
-| 7 | Sort admin tables | Click header → asc/desc toggle |
-| 8 | Admin user detail | Owner → shows "Owned stores (N)" card; Non-owner → no such card |
-| 9 | Admin change password | Redirects to dashboard + green flash |
+| 5 | Users filters | Name / Email / Address / Role all filter |
+| 6 | Stores filters | Name / Email / Address all filter |
+| 7 | Admin table sorting | Click column header → asc ↔ desc |
+| 8 | Admin user detail | Owner shows "Owned stores (N)"; Non-owner has no such card |
+| 9 | Admin password change | Redirect to dashboard + green flash |
 | 10 | Normal user signup | Auto-login → `/user/stores` |
-| 11 | User search + rating | Overall + own rating shown; click star → toast, updates |
-| 12 | Modify rating | Same row updated (UNIQUE constraint), no duplicate |
-| 13 | Owner multi-store | `/owner/store` shows all owned stores in card grid |
-| 14 | Cross-role redirect | Login `admin` → logout → login `user` → lands on `/user/stores` (not admin) |
+| 11 | User store search + rate | Overall + own rating shown; click star → toast, updates |
+| 12 | Modify rating | Same row updated (no duplicate) |
+| 13 | Owner multi-store | `/owner/store` shows all owned stores |
+| 14 | Cross-role redirect | Login `admin` → logout → login `user` → `/user/stores` (not admin) |
 
-**Security tests**: 403 on wrong role, 401 on missing token, redirect on token deletion, network-error toast when backend down.
+**Security spot checks:** 403 on wrong role, 401 on missing token, redirect on token deletion, network-error toast when backend is down.
 
 ---
 
 ## 🐛 Known Limitations
 
-- **No pagination** — admin tables load all rows (fine for small datasets)
-- **No password reset via email** — user must know current password
-- **No profile editing** — only password change is supported (per challenge spec)
-- **JWT is stateless** — after password change, existing tokens stay valid until expiry (standard JWT behavior)
+- **No pagination** on admin tables — loads all rows (fine for small datasets)
+- **No email password reset** — users change password with current password
+- **No profile editing** — only password change is supported (matches challenge spec)
+- **JWT is stateless** — after password change, existing tokens stay valid until expiry
+- **Single admin creation** via seed — other admins must be created by an existing admin
 
 ---
 
-## 📝 License
+## 📄 License
 
-For internal evaluation as part of the FullStack Intern Coding Challenge. Not for public redistribution.
+Built for the **FullStack Intern Coding Challenge (V1.1)**. Internal evaluation use only.
