@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from './pages/admin/Dashboard';
 import Users from './pages/admin/Users';
 import UserDetail from './pages/admin/UserDetail';
+import Stores from './pages/admin/Stores';
 
 // Where each role lands after login
 const homeForRole = {
@@ -43,8 +44,9 @@ export default function App() {
               <ProtectedRoute allowedRoles={['ADMIN']}><UserDetail /></ProtectedRoute>
             } />
             {/* /admin/stores stays placeholder for now (step 14.14) */}
-            <Route path="/admin/stores" element={<div>Admin stores — step 14.14</div>} />
-            <Route path="/user/stores" element={<div>User stores — step 14.15</div>} />
+            <Route path="/admin/stores" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}><Stores /></ProtectedRoute>
+            } />            <Route path="/user/stores" element={<div>User stores — step 14.15</div>} />
             <Route path="/owner/store" element={<div>Owner store — step 14.16</div>} />
             <Route path="/change-password" element={<div>Change password — step 14.17</div>} />
             <Route path="*" element={<NotFound />} />
