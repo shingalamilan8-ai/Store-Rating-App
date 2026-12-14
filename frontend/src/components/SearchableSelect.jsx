@@ -1,99 +1,133 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { client, getErrorMessage } from '../../api/client';
-import Card from '../../components/Card';
-import StarRating from '../../components/StarRating';
-import { useFlash } from '../../hooks/useFlash';
+import { useMemo, useRef, useState, useEffect } from 'react';
 
-export default function MyStore() {
-  const [stores, setStores] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [flash] = useFlash();
+/**
+ * Props:
+ *  - label: string (optional)
+ *  - options: [{ value, label }]
+ *  - value: current value (string/number)
+ *  - onChange: (value) => void
+ *  - placeholder: string
+ *  - error: string (optional)
+ */
+export default function SearchableSelect({
+  label,
+  options = [],
+  value,
+  onChange,
+  placeholder = 'Select…',
+  error,
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrapRef = useRef(null);
 
+  // Close on outside click
   useEffect(() => {
-    (async () => {
-      try {
-        const { data } = await client.get('/owner/me');
-        setStores(data.stores || []);
-      } catch (err) {
-        setError(getErrorMessage(err));
-      } finally {
-        setLoading(false);
+    if (!open) return;
+    const handler = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+        setQuery('');
       }
-    })();
-  }, []);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
 
-  if (loading) return <div className="muted">Loading…</div>;
-  if (error) return <div className="alert alert-error">{error}</div>;
+  const selected = options.find((o) => String(o.value) === String(value));
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((o) => o.label.toLowerCase().includes(q));
+  }, [options, query]);
+
+  const handlePick = (opt) => {
+    onChange(opt.value);
+    setOpen(false);
+    setQuery('');
+  };
 
   return (
-    <div className="stack">
-      <div>
-        <h1 style={{ margin: '0 0 4px' }}>My Stores</h1>
-        <div className="muted text-sm">
-          {stores.length} {stores.length === 1 ? 'store' : 'stores'} under your account
-        </div>
-      </div>
+    <div className="field" ref={wrapRef} style={{ position: 'relative' }}>
+      {label && <label className="field-label">{label}</label>}
 
-      {flash && <div className="alert alert-success">{flash}</div>}
+      <button
+        type="button"
+        className="field-input"
+        onClick={() => setOpen((o) => !o)}
+        style={{
+          textAlign: 'left',
+          cursor: 'pointer',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: 'var(--surface)',
+        }}
+      >
+        <span className={selected ? '' : 'muted'}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <span className="muted" style={{ marginLeft: 8 }}>▾</span>
+      </button>
 
-      {stores.length === 0 && (
-        <Card>
-          <p className="muted" style={{ margin: 0 }}>
-            No store is assigned to your account yet. Please contact the platform administrator.
-          </p>
-        </Card>
-      )}
-
-      {stores.length > 0 && (
+      {open && (
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-            gap: 16,
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
+            marginTop: 4,
+            background: 'var(--surface)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 'var(--radius-sm)',
+            boxShadow: 'var(--shadow-md)',
+            zIndex: 30,
+            maxHeight: 260,
+            overflowY: 'auto',
           }}
         >
-          {stores.map((s) => (
-            <Card key={s.id}>
-              <h2 style={{ fontSize: 17, margin: '0 0 12px' }}>{s.name}</h2>
-              <div className="stack" style={{ gap: 8 }}>
-                <Row label="Email"   value={s.email} />
-                <Row label="Address" value={s.address} />
-                <Row
-                  label="Average rating"
-                  value={<StarRating value={Number(s.rating) || 0} />}
-                />
+          <div style={{ padding: 8, borderBottom: '1px solid var(--border)' }}>
+            <input
+              autoFocus
+              className="field-input"
+              placeholder="Type to search…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              style={{ padding: '6px 8px', fontSize: 13 }}
+            />
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="muted text-sm" style={{ padding: 12 }}>
+              No matches
+            </div>
+          )}
+
+          {filtered.map((opt) => {
+            const active = String(opt.value) === String(value);
+            return (
+              <div
+                key={opt.value}
+                onClick={() => handlePick(opt)}
+                style={{
+                  padding: '9px 12px',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  background: active ? 'var(--primary-light)' : 'transparent',
+                  color: active ? 'var(--primary)' : 'var(--text)',
+                }}
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                {opt.label}
               </div>
-            </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      <Card>
-        <p className="muted text-sm" style={{ marginTop: 0 }}>
-          Need to change your account password?
-        </p>
-        <Link to="/change-password" className="btn btn-secondary">Change password</Link>
-      </Card>
-    </div>
-  );
-}
-
-function Row({ label, value }) {
-  return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '140px 1fr',
-        gap: 12,
-        padding: '6px 0',
-        borderBottom: '1px solid var(--border)',
-        fontSize: 14,
-      }}
-    >
-      <div className="muted text-sm">{label}</div>
-      <div>{value}</div>
+      {error && <div className="field-error">{error}</div>}
     </div>
   );
 }
