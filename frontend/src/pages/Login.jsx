@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { client, getErrorMessage } from '../api/client';
 import Card from '../components/Card';
@@ -15,7 +15,6 @@ const homeForRole = {
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,13 +28,9 @@ export default function Login() {
 
     try {
       const { data } = await client.post('/auth/login', { email, password });
-      // Save session
       login(data.user, data.token);
-
-      // Where to go: what ProtectedRoute remembered, or role default
-      const intended = location.state?.from;
-      const target = intended || homeForRole[data.user.role] || '/';
-      navigate(target, { replace: true });
+      // Always go to the role's home — no stale location.state carryover
+      navigate(homeForRole[data.user.role] || '/', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -44,13 +39,7 @@ export default function Login() {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        paddingTop: 40,
-      }}
-    >
+    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 40 }}>
       <div style={{ width: '100%', maxWidth: 420 }}>
         <Card>
           <h1 style={{ fontSize: 22, margin: '0 0 6px' }}>Welcome back</h1>
@@ -65,12 +54,12 @@ export default function Login() {
               label="Email"
               type="email"
               autoComplete="email"
+              autoFocus
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-
             <Input
               label="Password"
               type="password"
@@ -80,13 +69,7 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={submitting}
-              style={{ width: '100%', marginTop: 4 }}
-            >
+            <Button type="submit" variant="primary" disabled={submitting} style={{ width: '100%', marginTop: 4 }}>
               {submitting ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>

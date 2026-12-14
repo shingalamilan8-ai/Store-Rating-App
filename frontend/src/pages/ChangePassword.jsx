@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { client, getErrorMessage } from '../api/client';
 import Card from '../components/Card';
 import Input from '../components/Input';
@@ -6,10 +8,18 @@ import Button from '../components/Button';
 
 const PASSWORD_RULE = /^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,16}$/;
 
+const homeForRole = {
+  ADMIN: '/admin/dashboard',
+  USER:  '/user/stores',
+  OWNER: '/owner/store',
+};
+
 export default function ChangePassword() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const setField = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -17,7 +27,6 @@ export default function ChangePassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setSuccess('');
 
     if (form.next !== form.confirm) {
       return setError('New passwords do not match');
@@ -32,8 +41,11 @@ export default function ChangePassword() {
         currentPassword: form.current,
         newPassword: form.next,
       });
-      setSuccess('Password updated successfully.');
-      setForm({ current: '', next: '', confirm: '' });
+      // Redirect to role home with flash — the home page reads it via useFlash
+      navigate(homeForRole[user.role] || '/', {
+        replace: true,
+        state: { flash: 'Password updated successfully.' },
+      });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -45,16 +57,14 @@ export default function ChangePassword() {
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <div style={{ width: '100%', maxWidth: 460 }}>
         <h1 style={{ marginTop: 0 }}>Change Password</h1>
-
         {error && <div className="alert alert-error">{error}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
-
         <Card>
           <form onSubmit={handleSubmit}>
             <Input
               label="Current password"
               type="password"
               autoComplete="current-password"
+              autoFocus
               value={form.current}
               onChange={setField('current')}
               required

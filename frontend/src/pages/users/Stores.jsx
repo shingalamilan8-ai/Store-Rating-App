@@ -3,6 +3,7 @@ import { client, getErrorMessage } from '../../api/client';
 import Card from '../../components/Card';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
+import { useFlash } from '../../hooks/useFlash';
 
 export default function Stores() {
   const [filters, setFilters] = useState({ name: '', address: '' });
@@ -10,6 +11,7 @@ export default function Stores() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [flash] = useFlash();
 
   const fetchStores = async () => {
     setLoading(true);
@@ -49,6 +51,8 @@ export default function Stores() {
   return (
     <div className="stack">
       <h1 style={{ margin: 0 }}>Stores</h1>
+
+      {flash && <div className="alert alert-success">{flash}</div>}
 
       <Card title="Search">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>

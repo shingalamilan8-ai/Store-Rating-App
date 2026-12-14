@@ -14,7 +14,7 @@ const navByRole = {
     { to: '/change-password', label: 'Change Password' },
   ],
   OWNER: [
-    { to: '/owner/store',     label: 'My Store' },
+    { to: '/owner/store',     label: 'My Stores' },
     { to: '/change-password', label: 'Change Password' },
   ],
 };
@@ -31,14 +31,14 @@ export default function Layout({ children }) {
 
   const handleLogout = () => {
     logout();
-    navigate('/login', { replace: true });
+    // Clear any leftover state so the next login is a clean slate
+    navigate('/login', { replace: true, state: {} });
   };
 
   const links = user ? navByRole[user.role] || [] : [];
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-      {/* ---------- Header ---------- */}
       <header
         style={{
           background: 'var(--surface)',
@@ -49,20 +49,13 @@ export default function Layout({ children }) {
         }}
       >
         <div className="container row-between" style={{ height: 64 }}>
-          {/* Brand */}
           <Link
             to="/"
-            style={{
-              fontWeight: 700,
-              fontSize: 18,
-              color: 'var(--primary)',
-              textDecoration: 'none',
-            }}
+            style={{ fontWeight: 700, fontSize: 18, color: 'var(--primary)', textDecoration: 'none' }}
           >
             ★ StoreRating
           </Link>
 
-          {/* Nav links */}
           <nav className="row" style={{ gap: 4, flex: 1, marginLeft: 32 }}>
             {links.map((l) => (
               <NavLink
@@ -83,7 +76,6 @@ export default function Layout({ children }) {
             ))}
           </nav>
 
-          {/* Right side: user + logout */}
           {user ? (
             <div className="row" style={{ gap: 12 }}>
               <div style={{ textAlign: 'right' }}>
@@ -103,7 +95,6 @@ export default function Layout({ children }) {
         </div>
       </header>
 
-      {/* ---------- Main content ---------- */}
       <main className="container page">{children}</main>
     </div>
   );

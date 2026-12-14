@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { client, getErrorMessage } from '../../api/client';
 import Card from '../../components/Card';
+import { useFlash } from '../../hooks/useFlash';
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
+  const [flash] = useFlash();
 
   useEffect(() => {
     (async () => {
@@ -25,6 +27,7 @@ export default function Dashboard() {
         <span className="muted text-sm">Real-time overview of the platform</span>
       </div>
 
+      {flash && <div className="alert alert-success">{flash}</div>}
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="stat-grid">

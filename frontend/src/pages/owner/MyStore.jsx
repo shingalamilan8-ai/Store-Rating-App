@@ -3,17 +3,21 @@ import { Link } from 'react-router-dom';
 import { client, getErrorMessage } from '../../api/client';
 import Card from '../../components/Card';
 import StarRating from '../../components/StarRating';
+import { useFlash } from '../../hooks/useFlash';
 
 export default function MyStore() {
   const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [flash] = useFlash();
 
   useEffect(() => {
     (async () => {
       try {
+        // Backend now returns { stores: [...] } (Batch A change).
+        // For this temporary file we just take the first store.
         const { data } = await client.get('/owner/me');
-        setStore(data.store);
+        setStore(data.stores?.[0] || null);
       } catch (err) {
         setError(getErrorMessage(err));
       } finally {
@@ -29,6 +33,7 @@ export default function MyStore() {
     return (
       <div className="stack" style={{ maxWidth: 640 }}>
         <h1 style={{ margin: 0 }}>My Store</h1>
+        {flash && <div className="alert alert-success">{flash}</div>}
         <Card>
           <p className="muted" style={{ margin: 0 }}>
             No store is assigned to your account yet. Please contact the platform administrator.
@@ -44,6 +49,8 @@ export default function MyStore() {
         <h1 style={{ margin: '0 0 4px' }}>My Store</h1>
         <div className="muted text-sm">Overview of the store you manage</div>
       </div>
+
+      {flash && <div className="alert alert-success">{flash}</div>}
 
       <Card>
         <h2 style={{ fontSize: 18, margin: '0 0 16px' }}>{store.name}</h2>
