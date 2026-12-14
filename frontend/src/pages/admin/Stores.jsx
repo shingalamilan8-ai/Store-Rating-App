@@ -99,10 +99,10 @@ export default function Stores() {
             <tbody>
               {sorted.map((s) => (
                 <tr key={s.id}>
-                  <td>{s.name}</td>
-                  <td>{s.email}</td>
-                  <td>{s.address}</td>
-                  <td><StarRating value={Number(s.rating) || 0} /></td>
+                  <td data-label="Name">{s.name}</td>
+                  <td data-label="Email">{s.email}</td>
+                  <td data-label="Address">{s.address}</td>
+                  <td data-label="Rating"><StarRating value={Number(s.rating) || 0} /></td>
                 </tr>
               ))}
             </tbody>

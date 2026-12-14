@@ -110,11 +110,11 @@ export default function Users() {
             <tbody>
               {sorted.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.name}</td>
-                  <td>{u.email}</td>
-                  <td>{u.address}</td>
-                  <td><span className={roleBadgeClass[u.role]}>{u.role}</span></td>
-                  <td><Link to={`/admin/users/${u.id}`} className="btn btn-ghost btn-sm">View</Link></td>
+                  <td data-label="Name">{u.name}</td>
+                  <td data-label="Email">{u.email}</td>
+                  <td data-label="Address">{u.address}</td>
+                  <td data-label="Role"><span className={roleBadgeClass[u.role]}>{u.role}</span></td>
+                  <td data-label=""><Link to={`/admin/users/${u.id}`} className="btn btn-ghost btn-sm">View →</Link></td>
                 </tr>
               ))}
             </tbody>

@@ -261,3 +261,189 @@
   from { transform: translateY(-8px); opacity: 0; }
   to   { transform: translateY(0);     opacity: 1; }
 }
+
+
+/* ============================================================
+   Responsive — mobile-first adjustments
+   ============================================================ */
+
+/* Hamburger button — hidden on desktop */
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* Mobile nav container */
+.mobile-nav {
+  display: none;
+}
+
+/* Touch-friendly button sizes on small screens */
+@media (max-width: 640px) {
+  button,
+  .btn {
+    min-height: 40px;
+  }
+}
+
+/* ============================================================
+   Header collapse (below 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  /* Hide desktop nav and user badge */
+  .desktop-nav,
+  .desktop-user {
+    display: none !important;
+  }
+
+  /* Show hamburger */
+  .hamburger {
+    display: block;
+  }
+
+  /* Mobile dropdown panel */
+  .mobile-nav {
+    display: block;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    padding: 8px 0;
+    z-index: 20;
+  }
+
+  .mobile-nav a {
+    display: block;
+    padding: 12px 24px;
+    font-size: 15px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .mobile-nav a.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .mobile-nav .mobile-user {
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ============================================================
+   Responsive card grids (fit any screen)
+   ============================================================ */
+@media (max-width: 400px) {
+  /* On tiny screens, force single column even if min-width is larger */
+  .card-grid-tight {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Fix for card grids globally — override minmax 320px clipping */
+@media (max-width: 360px) {
+  [style*="minmax(320px"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ============================================================
+   Table → Cards on mobile (below 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  .table-wrap {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .table td {
+    border: none;
+    padding: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  /* Use data-label to show the field name */
+  .table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  /* The action column */
+  .table td[data-label=""] {
+    justify-content: flex-end;
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .table td[data-label=""]::before {
+    content: none;
+  }
+}
+
+/* Reduce padding on mobile pages */
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 0;
+  }
+  .container {
+    padding: 0 16px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .stat-card {
+    padding: 16px;
+  }
+  .stat-value {
+    font-size: 24px;
+  }
+  h1 {
+    font-size: 22px !important;
+  }
+}
