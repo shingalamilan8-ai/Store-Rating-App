@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import NotFound from './pages/NotFound';
 
 // Where each role lands after login
@@ -27,7 +28,7 @@ export default function App() {
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<Login />} />
             {/* placeholder routes so nav doesn't crash — real pages come next */}
-            <Route path="/signup" element={<div>Signup — step 14.10</div>} />
+            <Route path="/signup" element={<Signup />} />
             <Route path="/admin/dashboard" element={<div>Admin dashboard — step 14.12</div>} />
             <Route path="/admin/users" element={<div>Admin users — step 14.13</div>} />
             <Route path="/admin/stores" element={<div>Admin stores — step 14.14</div>} />
