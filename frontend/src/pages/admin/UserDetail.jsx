@@ -30,7 +30,7 @@ export default function UserDetail() {
   if (!user) return <div className="muted">Loading…</div>;
 
   return (
-    <div className="stack" style={{ maxWidth: 640 }}>
+    <div className="stack" style={{ maxWidth: 760 }}>
       <div>
         <Link to="/admin/users" className="text-sm">← Back to users</Link>
         <h1 style={{ margin: '8px 0 0' }}>{user.name}</h1>
@@ -44,20 +44,54 @@ export default function UserDetail() {
           label="Role"
           value={<span className={roleBadgeClass[user.role]}>{user.role}</span>}
         />
-        {user.role === 'OWNER' && (
-          <DetailRow
-            label="Store rating"
-            value={<StarRating value={Number(user.rating) || 0} />}
-          />
-        )}
       </Card>
+
+      {user.role === 'OWNER' && (
+        <Card title={`Owned stores (${user.stores?.length || 0})`}>
+          {(!user.stores || user.stores.length === 0) && (
+            <p className="muted" style={{ margin: 0 }}>
+              This owner has no stores assigned yet.
+            </p>
+          )}
+
+          {user.stores && user.stores.length > 0 && (
+            <div className="stack" style={{ gap: 12 }}>
+              {user.stores.map((s) => (
+                <div
+                  key={s.id}
+                  style={{
+                    border: '1px solid var(--border)',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: 14,
+                  }}
+                >
+                  <div className="row-between" style={{ marginBottom: 8 }}>
+                    <strong>{s.name}</strong>
+                    <StarRating value={Number(s.rating) || 0} />
+                  </div>
+                  <div className="muted text-sm">{s.email}</div>
+                  <div className="muted text-sm">{s.address}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   );
 }
 
 function DetailRow({ label, value }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 16, padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '160px 1fr',
+        gap: 16,
+        padding: '10px 0',
+        borderBottom: '1px solid var(--border)',
+      }}
+    >
       <div className="muted text-sm">{label}</div>
       <div>{value}</div>
     </div>
