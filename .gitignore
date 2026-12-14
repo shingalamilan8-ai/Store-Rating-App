@@ -1,0 +1,57 @@
+# ===== Dependencies =====
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.gradle/
+build/
+target/
+
+# ===== Build Output =====
+dist/
+out/
+bin/
+*.exe
+*.dll
+*.so
+*.apk
+*.aab
+
+# ===== Logs & Temp =====
+*.log
+logs/
+.coverage
+htmlcov/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ===== System Files =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ===== Editor / IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== Sensitive Info =====
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+
+# ===== Unity (remove if not using Unity) =====
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
